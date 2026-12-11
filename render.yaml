@@ -1,0 +1,41 @@
+# Blueprint de Render (https://render.com/docs/blueprint-spec).
+# En el plan free no existe preDeployCommand ni Shell: migraciones y sembrado (ambos
+# idempotentes) corren al iniciar. En un plan pago puedes moverlos a preDeployCommand.
+services:
+  - type: web
+    name: mano-dura-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run migrar && npm run sembrar && npm start
+    healthCheckPath: /salud
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRETO
+        generateValue: true
+      - key: JWT_EXPIRACION
+        value: 7d
+      - key: CORS_ORIGENES
+        value: "*"
+      - key: ADMIN_CORREO
+        sync: false
+      - key: ADMIN_CLAVE
+        sync: false
+      - key: ADMIN_NOMBRE
+        value: Administrador
+      - key: SEMBRAR_DEMO
+        value: "false"
+      - key: RESERVA_HORAS_VENCIMIENTO
+        value: "24"
+      - key: LIMITE_CREDITO_DEFECTO
+        value: "50"
+      - key: INTERVALO_VENCIMIENTO_MINUTOS
+        value: "5"
+      - key: EXPO_ACCESS_TOKEN
+        sync: false
